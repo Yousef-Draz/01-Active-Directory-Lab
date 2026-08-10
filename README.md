@@ -27,7 +27,7 @@ This lab builds an Active Directory environment from the ground up: stand up a W
 
 - An Azure free account (or VirtualBox + the Windows Server 2025 Evaluation ISO, if running locally)
 - A Remote Desktop client
-- 3–5 hours across a few sessions
+- 1-2 hour of your time
 
 ## Walkthrough
 
@@ -45,7 +45,7 @@ Ran the VM in Azure (no local hardware needed — connects via RDP, free within 
 |---|---|---|
 | Region | East US | Cheapest region, most available VM sizes under free tier |
 | Image | Windows Server 2025 Datacenter — Gen2 | Latest server OS, includes free 180-day evaluation licence |
-| Size | `Standard_B2s` (2 vCPU, 4GB RAM) | Smallest size that runs AD comfortably |
+| Size | `Anything with atleast -->` (2 vCPU, 4GB RAM) | Smallest size that runs AD comfortably |
 | Authentication | Password | Used to RDP in |
 | Public inbound ports | Allow RDP (3389) | Required to connect from your local machine |
 | OS disk | Standard SSD | Good performance, included in free tier storage |
@@ -57,9 +57,9 @@ Ran the VM in Azure (no local hardware needed — connects via RDP, free within 
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f49312c6-5990-4396-a393-e3016dd4e0c5" />
 
 
-**Cost control:** a B2s VM runs ~$0.05/hour. Stopping it (not deleting) at the end of each session pauses compute billing, so the $200 free credit lasts a long time.
+**Cost control:** for example a B2s VM runs ~$0.05/hour. Stopping it (not deleting) at the end of each session pauses compute billing, so the $200 free credit lasts a long time.
 
-**Clipboard fix (do this before connecting):** by default RDP doesn't share your clipboard. Open Remote Desktop → enter the VM's public IP → **Show Options** → **Local Resources** tab → check **Clipboard** under Local devices and resources → **Connect**. If connecting through the browser-based Azure console, clipboard sharing is limited — download the RDP file instead (**Connect → Download RDP File**) and open it with the native Remote Desktop app.
+**Clipboard fix (do this before connecting):** by default Remmina Shares your clipboard. Just double-check options by going to  Advanced → and uncheck "turn off clipboard sync"
 
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/237d27e4-3b1e-41a7-ba6e-93340d5b5d3f" />
 
