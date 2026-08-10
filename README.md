@@ -3,6 +3,8 @@
 
 *Windows Server 2025 · Azure Free Account · Identity & Access Management*
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8081a584-f828-4069-bb7b-1d386290d9bc" />
+
 <a href="https://loom.com/share/e9dee9424b554eb3bbd323273c6eface">
   <img src="https://loom.com/i/2d379cd275b84136abe77a2ab00e69c5?workflows_screenshot=true" width="600" alt="Watch the video walkthrough on Loom">
 </a>
@@ -17,17 +19,17 @@
   - [Step 1: Get the Free Resources](#step-1-get-the-free-resources)
   - [Step 2: Install Active Directory Domain Services](#step-2-install-active-directory-domain-services)
   - [Step 3: Promote the Server to a Domain Controller](#step-3-promote-the-server-to-a-domain-controller)
-  - [Step 4: Build the Organisational Structure](#step-4-build-the-organisational-structure)
+  <!-- [Step 4: Build the Organisational Structure](#step-4-build-the-organisational-structure)
   - [Step 5: Configure Group Policy](#step-5-configure-group-policy)
   - [Step 6: Common Help Desk Tasks](#step-6-common-help-desk-tasks)
-- [Verification](#verification)
-- [Troubleshooting](#troubleshooting)
-- [Tips for Efficiency](#tips-for-efficiency)
-- [Notes to Self](#notes-to-self)
+  [Verification](#verification)
+  [Troubleshooting](#troubleshooting)
+  [Tips for Efficiency](#tips-for-efficiency)-->
+  [Notes to Self](#notes-to-self)
 
 ## Overview
 
-This lab builds an Active Directory environment from the ground up: stand up a Windows Server VM in Azure, promote it to a domain controller, then structure the directory with OUs and security groups, create user accounts, lock things down with Group Policy, and practice the help desk tasks (password resets, account unlocks, offboarding, audits) that come with actually owning it. It's the same identity-management pattern most Windows shops run on — and the same concepts (users, groups, roles, policy) carry over almost 1:1 to cloud identity platforms like Entra ID.
+This lab builds an Active Directory environment from the ground up: stand up a Windows Server VM in Azure, installing AD Domain Services, Installing GPMC, and promoting Server Manager to a domain controller.
 
 ## What You'll Need
 
@@ -42,7 +44,7 @@ This lab builds an Active Directory environment from the ground up: stand up a W
 
 Ran the VM in Azure (no local hardware needed — connects via RDP, free within the tier):
 
-<img src="https://loom.com/i/dd21ab04b9c3420bab0a991239d4a8d3?workflows_screenshot=true" width="600" alt="Creating a new VM in the Azure portal">
+
 
 1. Create a free account at azure.microsoft.com/free and sign in to portal.azure.com
 2. Search **Virtual machines** → **Create**
@@ -56,18 +58,20 @@ Ran the VM in Azure (no local hardware needed — connects via RDP, free within 
 | Public inbound ports | Allow RDP (3389) | Required to connect from your local machine |
 | OS disk | Standard SSD | Good performance, included in free tier storage |
 
-<img src="https://loom.com/i/2d16aa5dae7443748e669eb8037c131e?workflows_screenshot=true" width="600" alt="Configuring administrator access and cost controls">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/577690da-3974-46f9-a079-cf47d990e3c3" />
 
 3. **Review + Create**, then **Create**
 
-<img src="https://loom.com/i/ebc6ab92840a4025a96b4143b807c1ab?workflows_screenshot=true" width="600" alt="Reviewing configuration before deploying the VM">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f49312c6-5990-4396-a393-e3016dd4e0c5" />
+
 
 **Cost control:** a B2s VM runs ~$0.05/hour. Stopping it (not deleting) at the end of each session pauses compute billing, so the $200 free credit lasts a long time.
 
 **Clipboard fix (do this before connecting):** by default RDP doesn't share your clipboard. Open Remote Desktop → enter the VM's public IP → **Show Options** → **Local Resources** tab → check **Clipboard** under Local devices and resources → **Connect**. If connecting through the browser-based Azure console, clipboard sharing is limited — download the RDP file instead (**Connect → Download RDP File**) and open it with the native Remote Desktop app.
 
-<img src="https://loom.com/i/9d6f4cf1c23d4e34a186a2e6a695ad7c?workflows_screenshot=true" width="600" alt="Connecting to the VM from the Azure portal">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/237d27e4-3b1e-41a7-ba6e-93340d5b5d3f" />
 
+ 
 > *VirtualBox is the local alternative if you'd rather not use Azure: free from virtualbox.org, needs 8GB host RAM (4GB for the VM), 60GB disk, and the Windows Server 2025 Evaluation ISO from the Microsoft Evaluation Center.*
 
 ### Step 2: Install Active Directory Domain Services
@@ -77,7 +81,8 @@ Ran the VM in Azure (no local hardware needed — connects via RDP, free within 
 
 RDP into the VM. Server Manager opens automatically.
 
-<img src="https://loom.com/i/11c2570a31844616857e6364cda3adb2?workflows_screenshot=true" width="600" alt="Installing Active Directory Domain Services through Server Manager">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/2bfffb0a-4a39-4451-87b8-5a7fd19b867e" />
+
 
 - **Manage → Add Roles and Features** → click through to **Server Roles** → check **Active Directory Domain Services** → **Add Features** when prompted → **Install**. Takes 2–3 minutes. Click **Close** when done — don't restart yet.
 
@@ -88,7 +93,8 @@ Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 
 **Also install GPMC now** — Step 5 needs the Group Policy Management Console, a separate tool from Active Directory Users and Computers. Installing it later mid-lab means hitting a wall when it's not there.
 
-<img src="https://loom.com/i/6d272ff90b714927965ba07f8209d85c?workflows_screenshot=true" width="600" alt="Installing GPMC via PowerShell">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c96cf7e5-f9cc-4fb9-adfd-f73baab2aaee" />
+
 
 ```powershell
 Install-WindowsFeature -Name GPMC
@@ -102,7 +108,8 @@ Once installed, **Group Policy Management** appears in the Tools menu — a sepa
 
 > **Quick context — forest vs. domain:** the forest is the whole AD environment, top to bottom. A domain is a named boundary inside it — everything within that boundary (`lab.local` here) gets managed as one unit. A lab or small org is fine with a single domain; bigger enterprises split into several under one forest.
 
-<img src="https://loom.com/i/fa1311a46a3a4839ae8be3bb7f5710ef?workflows_screenshot=true" width="600" alt="Promoting the server to a domain controller">
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a0672a90-a0b9-4dfe-9646-b7dfcb49ab68" />
+
 
 1. In Server Manager, click the yellow warning flag → **Promote this server to a domain controller**
 2. **Add a new forest**, root domain name: `lab.local`
@@ -121,7 +128,7 @@ Install-ADDSForest -DomainName 'lab.local' -DomainNetBiosName 'LAB' `
 
 **What just happened:** a new Active Directory forest called `lab.local` now exists, and this server is its root domain controller — running DNS and acting as the authoritative source for every identity decision on the domain.
 
-<img src="https://loom.com/i/3b87e92e98d54e1fa4662da04633e3e0?workflows_screenshot=true" width="600" alt="Confirming the domain controller setup is complete">
+![generated-image-at-00:17:50](https://loom.com/i/3b87e92e98d54e1fa4662da04633e3e0?workflows_screenshot=true)
 
 After the restart, confirm AD DS is installed and the promotion completed successfully
 
@@ -269,7 +276,7 @@ Get-ADPrincipalGroupMembership -Identity "alice.chen" | Select-Object Name
 
 ## Notes to Self
 
-Keeping this updated as I go so it stays an accurate record of what I actually built and ran, not just a plan.
+Keeping this updated as I go so it stays an accurate record of what I actually built and ran, not just a plan. -->
 
 ---
 
